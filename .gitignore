@@ -1,0 +1,15 @@
+film/node_modules/
+node_modules/
+film/frames/
+film/probe/
+film/*.mp4
+film/*.wav
+film/*.png
+film/filtergraph.txt
+seans-bird-final.mp4
+game-test-over.png
+test-game.mjs
+POST-DRAFT.md
+film/fonts/
+node_modules
+film/node_modules

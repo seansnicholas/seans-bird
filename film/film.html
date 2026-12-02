@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seans Bird — film</title>
+<style>
+  @font-face {
+    font-family: 'Inter';
+    src: url('fonts/Inter-var.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    src: url('fonts/JetBrainsMono-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0e0b10; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(1200px 900px at 50% 18%, #1c1020 0%, #0e0b10 62%);
+    font-family: 'Inter', sans-serif; color: #fff; }
+  #grid { position: absolute; inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.055) 1.2px, transparent 1.3px);
+    background-size: 48px 48px; }
+  .glow { position: absolute; width: 700px; height: 700px; border-radius: 50%;
+    filter: blur(130px); opacity: 0.5; }
+  #glow1 { background: #c21b84; }
+  #glow2 { background: #5b2a86; opacity: 0.35; }
+  #camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+  #ghost { position: absolute; top: 36px; left: 50%; transform: translateX(-50%);
+    height: 72px; width: auto; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .kicker { position: absolute; top: 150px; left: 0; width: 1080px; text-align: center;
+    font-size: 26px; font-weight: 800; letter-spacing: 8px; color: #ff4da6; }
+  .title { position: absolute; top: 196px; left: 0; width: 1080px; text-align: center;
+    font-size: 76px; font-weight: 900; line-height: 1.05; letter-spacing: -1px; }
+  .sub { position: absolute; top: 300px; left: 0; width: 1080px; text-align: center;
+    font-size: 24px; font-weight: 600; letter-spacing: 3px; color: #9a8fa8; }
+
+  /* --- Scene A: the prompt --- */
+  #promptcard { position: absolute; top: 380px; left: 60px; width: 960px; min-height: 700px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 28px; padding: 48px 52px; }
+  #promptcard .tag { font-size: 22px; font-weight: 800; letter-spacing: 4px; color: #ff4da6; }
+  #prompttext { margin-top: 28px; font-size: 36px; font-weight: 600; line-height: 1.55;
+    letter-spacing: -0.3px; color: #f2eef7; }
+  #prompttext .caret { display: inline-block; width: 5px; height: 42px; background: #ff4da6;
+    vertical-align: -6px; margin-left: 4px; }
+  #promptfoot { position: absolute; top: 1420px; left: 0; width: 1080px; text-align: center;
+    font-size: 28px; font-weight: 800; letter-spacing: 3px; color: #cfc6da; }
+  #promptfoot b { color: #ff4da6; }
+  #promptsent { position: absolute; top: 1180px; left: 0; width: 1080px; text-align: center;
+    font-size: 30px; font-weight: 800; letter-spacing: 2px; color: #69db7c; opacity: 0; }
+
+  /* --- Scene B: agent at work --- */
+  #editor { position: absolute; top: 380px; left: 60px; width: 960px; height: 760px;
+    background: #14101a; border: 1px solid rgba(255,255,255,0.12); border-radius: 28px;
+    overflow: hidden; }
+  #editorbar { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.08); }
+  #editorbar .dot { width: 18px; height: 18px; border-radius: 50%; }
+  #editorbar .fname { margin-left: 14px; font-family: 'JetBrains Mono', monospace;
+    font-size: 24px; color: #9a8fa8; }
+  #code { padding: 28px 32px; font-family: 'JetBrains Mono', monospace; font-size: 27px;
+    line-height: 1.75; color: #e8e2f0; white-space: pre-wrap; }
+  #code .kw { color: #ff4da6; }
+  #code .num { color: #ffd43b; }
+  #code .cm { color: #6f6779; }
+  #code .fn { color: #6aa9e9; }
+  #log { position: absolute; top: 1180px; left: 60px; width: 960px; height: 300px;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 28px; padding: 26px 32px; font-family: 'JetBrains Mono', monospace;
+    font-size: 25px; line-height: 1.9; color: #b7f0c0; }
+  #log .ok { color: #69db7c; }
+  #progressbar { position: absolute; top: 1540px; left: 60px; width: 960px; height: 16px;
+    background: rgba(255,255,255,0.1); border-radius: 8px; overflow: hidden; }
+  #progressfill { height: 100%; background: #c21b84; width: 0%; border-radius: 8px; }
+  #buildlabel { position: absolute; top: 1580px; left: 0; width: 1080px; text-align: center;
+    font-size: 26px; font-weight: 700; letter-spacing: 3px; color: #9a8fa8; }
+
+  /* --- Scene C/D: the game --- */
+  #gamelabel { position: absolute; top: 150px; left: 0; width: 1080px; text-align: center; }
+  #gamelabel .k { font-size: 26px; font-weight: 800; letter-spacing: 8px; color: #ff4da6; }
+  #gamelabel .t { margin-top: 10px; font-size: 76px; font-weight: 900; letter-spacing: -1px; }
+  #gameframe { position: absolute; top: 330px; left: 60px; width: 960px; height: 1280px;
+    border-radius: 28px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 0 80px rgba(194, 27, 132, 0.35); }
+  #gameCanvas { display: block; width: 960px; height: 1280px; }
+  #gamefoot { position: absolute; top: 1660px; left: 0; width: 1080px; text-align: center;
+    font-size: 28px; font-weight: 700; letter-spacing: 3px; color: #cfc6da; }
+  #cta { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    background: rgba(14, 11, 16, 0.45); opacity: 0; }
+  #cta .big { font-size: 104px; font-weight: 900; line-height: 1.05; letter-spacing: -2px; }
+  #cta .big b { color: #ff4da6; }
+  #cta .prize { margin-top: 26px; font-size: 40px; font-weight: 800; letter-spacing: 2px; }
+  #cta .prize b { color: #ffd43b; }
+  #foot { position: absolute; top: 1780px; left: 0; width: 1080px; text-align: center;
+    font-size: 30px; font-weight: 800; letter-spacing: 2px; color: #8a8196; }
+  #flash { position: absolute; inset: 0; background: #c21b84; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div class="glow" id="glow1"></div>
+  <div class="glow" id="glow2"></div>
+  <div id="camera">
+    <img id="ghost" src="ghost.png" alt="">
+
+    <!-- Scene A: the prompt (0-5s) -->
+    <div class="scene" id="sceneA">
+      <div class="kicker">ONE PROMPT</div>
+      <div class="title">BUILD ME<br>A GAME</div>
+      <div id="promptcard">
+        <div class="tag">PROMPT</div>
+        <div id="prompttext"></div>
+      </div>
+      <div id="promptfoot">SEANS BIRD &middot; <b>ONE HTML FILE</b></div>
+      <div id="promptsent">&#10003; PROMPT SENT &mdash; AGENT IS BUILDING</div>
+    </div>
+
+    <!-- Scene B: agent at work (5-12s) -->
+    <div class="scene" id="sceneB">
+      <div class="kicker">AGENT AT WORK</div>
+      <div class="title">WRITING THE<br>GAME</div>
+      <div id="editor">
+        <div id="editorbar">
+          <div class="dot" style="background:#ff5f57"></div>
+          <div class="dot" style="background:#febc2e"></div>
+          <div class="dot" style="background:#28c840"></div>
+          <div class="fname">game.html</div>
+        </div>
+        <div id="code"></div>
+      </div>
+      <div id="log"></div>
+      <div id="progressbar"><div id="progressfill"></div></div>
+      <div id="buildlabel">BUILDING&hellip;</div>
+    </div>
+
+    <!-- Scene C/D: gameplay + CTA (12-21.5s) -->
+    <div class="scene" id="sceneC">
+      <div id="gamelabel">
+        <div class="k">LIVE GAMEPLAY</div>
+        <div class="t">SEANS BIRD</div>
+      </div>
+      <div id="gameframe"><canvas id="gameCanvas" width="960" height="1280"></canvas></div>
+      <div id="gamefoot">TAP TO FLAP &middot; +1 PER PIPE</div>
+      <div id="cta">
+        <div class="big">COME BUILD<br>ON <b>make.fun</b></div>
+        <div class="prize"><b>$100</b> BOUNTY &middot; TOP 50 PAID</div>
+      </div>
+    </div>
+
+    <div id="foot">make.fun</div>
+  </div>
+  <div id="flash"></div>
+</div>
+<script>
+  // ---- deterministic helpers (no Math.random anywhere) ----
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const easeOutCubic = (u) => 1 - Math.pow(1 - u, 3);
+  const easeInOutCubic = (u) => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  const easeOutBack = (u) => { const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---- the prompt, typed verbatim from PROMPT.md ----
+  const PROMPT =
+    'Build a small browser game called Seans Bird, like Flappy Bird, in a single ' +
+    'HTML file: a bird that flies with a tap, click, or the spacebar to flap, pipes ' +
+    'with gaps scroll in from the right, you score one point for each pipe you pass, ' +
+    'and the game ends if you hit a pipe or the ground.';
+
+  // ---- code the agent "writes" (real lines from game.html) ----
+  const CODE_LINES = [
+    '<span class="cm">// Seans Bird — flap physics</span>',
+    '<span class="kw">const</span> <span class="fn">GRAVITY</span> = <span class="num">0.5</span>, <span class="fn">FLAP_VY</span> = <span class="num">-8</span>;',
+    '<span class="kw">function</span> <span class="fn">flap</span>() { bird.vy = <span class="fn">FLAP_VY</span>; }',
+    '<span class="kw">function</span> <span class="fn">spawnPipe</span>(x) {',
+    '  gapY = <span class="num">120</span> + rand() * <span class="num">320</span>;',
+    '  pipes.push({ x, gapY, scored: <span class="kw">false</span> });',
+    '}',
+    '<span class="kw">if</span> (pipe.x + <span class="num">70</span> &lt; bird.x) score++;',
+    '<span class="kw">if</span> (hitPipe || hitGround) <span class="fn">gameOver</span>();',
+    '<span class="cm">// draw bird, pipes, score — done</span>',
+  ];
+  const LOG_LINES = [
+    '<span class="ok">&#10003;</span> canvas ready',
+    '<span class="ok">&#10003;</span> bird physics',
+    '<span class="ok">&#10003;</span> pipes spawning',
+    '<span class="ok">&#10003;</span> collision + scoring',
+    '<span class="ok">&#10003;</span> game over screen',
+    '<span class="ok">&#10003;</span> build passed — game.html',
+  ];
+
+  // ---- Seans Bird engine, deterministic (same constants as game.html) ----
+  const GW = 480, GH = 640, GROUND_H = 80;
+  const GRAVITY = 0.5, FLAP_VY = -8, MAX_FALL = 12;
+  const PIPE_W = 70, PIPE_GAP = 150, PIPE_SPEED = 3, PIPE_SPACING = 240;
+  const BIRD_X = 110, BIRD_R = 14;
+  const gctx = document.getElementById('gameCanvas').getContext('2d');
+
+  function newSim() {
+    const rand = mulberry32(20261202);
+    return {
+      rand, birdY: GH / 2 - 60, vy: 0, rot: 0,
+      pipes: [{ x: GW + 60, gapY: 120 + rand() * 320, scored: false }],
+      score: 0, state: 'playing', frame: 0, events: [],
+    };
+  }
+  function simStep(s) {
+    s.frame++;
+    if (s.state !== 'playing') return;
+    // autopilot: flap to stay near the next pipe's gap
+    const next = s.pipes.find((p) => p.x + PIPE_W > BIRD_X - BIRD_R) || s.pipes[0];
+    const target = next ? next.gapY : GH / 2;
+    if ((s.birdY > target + 6 && s.vy > -2) || s.birdY > GH - GROUND_H - 60) s.vy = FLAP_VY;
+    s.vy = Math.min(s.vy + GRAVITY, MAX_FALL);
+    s.birdY += s.vy;
+    s.rot = Math.max(-0.45, Math.min(1.2, s.vy * 0.09));
+    for (const p of s.pipes) p.x -= PIPE_SPEED;
+    if (s.pipes.length && s.pipes[s.pipes.length - 1].x < GW - PIPE_SPACING) {
+      s.pipes.push({ x: GW + 60, gapY: 120 + s.rand() * 320, scored: false });
+    }
+    if (s.pipes.length && s.pipes[0].x < -PIPE_W - 10) s.pipes.shift();
+    for (const p of s.pipes) {
+      if (!p.scored && p.x + PIPE_W < BIRD_X - BIRD_R) {
+        p.scored = true; s.score++;
+        s.events.push(s.frame / 60);
+      }
+    }
+    const groundY = GH - GROUND_H - BIRD_R;
+    if (s.birdY >= groundY) { s.birdY = groundY; s.state = 'over'; return; }
+    for (const p of s.pipes) {
+      const topH = p.gapY - PIPE_GAP / 2, botY = p.gapY + PIPE_GAP / 2;
+      const inX = BIRD_X + BIRD_R > p.x && BIRD_X - BIRD_R < p.x + PIPE_W;
+      if (inX && (s.birdY - BIRD_R < topH || s.birdY + BIRD_R > botY)) { s.state = 'over'; return; }
+    }
+    if (s.birdY < -40) s.birdY = -40;
+  }
+  function simAt(gt) {
+    const s = newSim();
+    const steps = Math.max(0, Math.floor(gt * 60));
+    for (let i = 0; i < steps; i++) simStep(s);
+    return s;
+  }
+  function drawGame(s) {
+    const c = gctx;
+    c.save();
+    c.scale(2, 2);
+    const sky = c.createLinearGradient(0, 0, 0, GH);
+    sky.addColorStop(0, '#4dabf7');
+    sky.addColorStop(0.7, '#a5d8ff');
+    sky.addColorStop(1, '#d0ebff');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, GW, GH - GROUND_H);
+    c.fillStyle = 'rgba(255,255,255,0.85)';
+    for (const [cx, cy, sc] of [[90, 110, 1], [330, 70, 0.7], [240, 200, 0.55], [420, 170, 0.8]]) {
+      const ox = ((cx - s.frame * 0.3) % (GW + 120) + GW + 120) % (GW + 120) - 60;
+      c.beginPath();
+      c.arc(ox, cy, 22 * sc, 0, Math.PI * 2);
+      c.arc(ox + 20 * sc, cy + 4, 16 * sc, 0, Math.PI * 2);
+      c.arc(ox - 20 * sc, cy + 5, 15 * sc, 0, Math.PI * 2);
+      c.fill();
+    }
+    for (const p of s.pipes) {
+      const topH = p.gapY - PIPE_GAP / 2, botY = p.gapY + PIPE_GAP / 2;
+      c.fillStyle = '#2f9e44';
+      c.strokeStyle = '#1b5e20';
+      c.lineWidth = 3;
+      c.fillRect(p.x, -4, PIPE_W, topH + 4);
+      c.strokeRect(p.x, -4, PIPE_W, topH + 4);
+      c.fillRect(p.x - 4, topH - 26, PIPE_W + 8, 26);
+      c.strokeRect(p.x - 4, topH - 26, PIPE_W + 8, 26);
+      c.fillRect(p.x, botY, PIPE_W, GH - GROUND_H - botY + 4);
+      c.strokeRect(p.x, botY, PIPE_W, GH - GROUND_H - botY + 4);
+      c.fillRect(p.x - 4, botY, PIPE_W + 8, 26);
+      c.strokeRect(p.x - 4, botY, PIPE_W + 8, 26);
+      c.fillStyle = 'rgba(255,255,255,0.18)';
+      c.fillRect(p.x + 8, 0, 10, topH);
+      c.fillRect(p.x + 8, botY + 26, 10, GH - GROUND_H - botY - 26);
+    }
+    c.fillStyle = '#8ce99a';
+    c.fillRect(0, GH - GROUND_H, GW, GROUND_H);
+    c.fillStyle = '#69db7c';
+    c.fillRect(0, GH - GROUND_H, GW, 10);
+    // bird
+    c.save();
+    c.translate(BIRD_X, s.birdY);
+    c.rotate(s.rot);
+    c.fillStyle = '#ffd43b';
+    c.beginPath();
+    c.arc(0, 0, BIRD_R, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#e67700';
+    c.lineWidth = 2;
+    c.stroke();
+    const wingY = Math.sin(s.frame / 5) * 4;
+    c.fillStyle = '#fab005';
+    c.beginPath();
+    c.ellipse(-4, 2 + wingY, 9, 6, -0.4, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#fff';
+    c.beginPath();
+    c.arc(5, -5, 5, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#212529';
+    c.beginPath();
+    c.arc(7, -5, 2.5, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#f76707';
+    c.beginPath();
+    c.moveTo(BIRD_R - 2, -2);
+    c.lineTo(BIRD_R + 9, 2);
+    c.lineTo(BIRD_R - 2, 6);
+    c.closePath();
+    c.fill();
+    c.restore();
+    // score
+    c.fillStyle = '#fff';
+    c.strokeStyle = 'rgba(0,0,0,0.45)';
+    c.lineWidth = 6;
+    c.font = '900 56px Inter, system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.strokeText(String(s.score), GW / 2, 84);
+    c.fillText(String(s.score), GW / 2, 84);
+    if (s.state === 'over') {
+      c.fillStyle = 'rgba(14,11,16,0.55)';
+      c.fillRect(0, 0, GW, GH);
+      c.fillStyle = '#fff';
+      c.font = '900 44px Inter, system-ui, sans-serif';
+      c.strokeText('GAME OVER', GW / 2, GH / 2 - 60);
+      c.fillText('GAME OVER', GW / 2, GH / 2 - 60);
+      c.font = '700 28px Inter, system-ui, sans-serif';
+      c.fillText('SCORE  ' + s.score, GW / 2, GH / 2);
+    }
+    c.restore();
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const DUR = 25;
+  const TYPE_START = 0.5, TYPE_END = 4.8;
+  const CODE_START = 5.4, CODE_STEP = 0.55;
+  const LOG_START = 5.9, LOG_STEP = 0.95;
+
+  // ---- the whole film is one pure function of t ----
+  window.seek = function (t) {
+    const te = Math.min(t, DUR);
+
+    // Scene A: prompt typing
+    const nChars = clamp(Math.floor((te - TYPE_START) / (TYPE_END - TYPE_START) * PROMPT.length), 0, PROMPT.length);
+    const blink = Math.floor(te * 2) % 2 === 0;
+    $('prompttext').innerHTML = PROMPT.slice(0, nChars).replace(/&/g, '&amp;').replace(/</g, '&lt;') +
+      (blink ? '<span class="caret"></span>' : '');
+    $('promptsent').style.opacity = clamp((te - 4.8) / 0.4, 0, 1).toFixed(3);
+
+    // Scene B: code lines + log lines + progress
+    const nCode = clamp(Math.floor((te - CODE_START) / CODE_STEP) + 1, 0, CODE_LINES.length);
+    $('code').innerHTML = CODE_LINES.slice(0, nCode).join('\n');
+    const nLog = clamp(Math.floor((te - LOG_START) / LOG_STEP) + 1, 0, LOG_LINES.length);
+    $('log').innerHTML = LOG_LINES.slice(0, nLog).join('<br>');
+    const prog = clamp((te - 5.2) / (11.8 - 5.2), 0, 1);
+    $('progressfill').style.width = (prog * 100).toFixed(2) + '%';
+    $('buildlabel').textContent = prog >= 1 ? 'BUILD PASSED' : 'BUILDING...';
+
+    // Scene C/D: gameplay from the deterministic engine
+    const gt = Math.max(0, te - 12);
+    const sim = simAt(gt);
+    drawGame(sim);
+
+    // CTA overlay fades in at 19s
+    const cp = clamp((te - 19) / 0.5, 0, 1);
+    $('cta').style.opacity = cp.toFixed(3);
+    const cscale = 1.06 - 0.06 * easeOutBack(cp);
+    $('cta').style.transform = 'scale(' + cscale.toFixed(4) + ')';
+
+    // Scene crossfades (0.4s): A 0-5, B 5-12, C 12-24
+    const fade = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
+    $('sceneA').style.opacity = (1 - fade(te, 4.6, 5.0)).toFixed(3);
+    $('sceneB').style.opacity = (fade(te, 5.0, 5.4) * (1 - fade(te, 11.6, 12.0))).toFixed(3);
+    $('sceneC').style.opacity = fade(te, 12.0, 12.4).toFixed(3);
+
+    // flash at the gameplay start
+    $('flash').style.opacity = te >= 12 && te < 12.35
+      ? (0.18 * (1 - (te - 12) / 0.35)).toFixed(3) : 0;
+
+    // camera: slow push-in + small beat at scene changes (never frozen:
+    // glows drift the whole time)
+    const beat = (x) => { const f = x - Math.floor(x); return f < 0.12 ? 1 - f / 0.12 : 0; };
+    const zoom = 1 + 0.018 * (te / DUR) + 0.005 * beat(te);
+    $('camera').style.transform = 'scale(' + zoom.toFixed(5) + ')';
+    $('glow1').style.left = (540 + 220 * Math.sin(te * 0.35) - 350) + 'px';
+    $('glow1').style.top = (240 + 120 * Math.sin(te * 0.22 + 1) - 350) + 'px';
+    $('glow2').style.left = (540 + 260 * Math.sin(te * 0.27 + 2) - 350) + 'px';
+    $('glow2').style.top = (1250 + 140 * Math.sin(te * 0.31) - 350) + 'px';
+  };
+
+  // debug hooks for the probe: score timeline of the deterministic game
+  window.__gameEvents = function () {
+    const s = simAt(9.5);
+    return { score: s.score, state: s.state, events: s.events };
+  };
+
+  window.seek(0);
+  window.ready = true;
+</script>
+</body>
+</html>
